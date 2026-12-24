@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\CheckRole;
@@ -13,10 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+
+        // Role middleware
         $middleware->alias([
             'role' => CheckRole::class,
         ]);
+
+        // API guests should receive JSON instead of a login redirect
+        $middleware->redirectGuestsTo(function ($request) {
+            return $request->expectsJson() ? null : '/';
+        });
+
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
